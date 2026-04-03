@@ -1,0 +1,15 @@
+{
+  "name": "seo-onpage-audit",
+  "owner": {
+    "name": "wahengchang",
+    "url": "https://github.com/wahengchang"
+  },
+  "plugins": [
+    {
+      "name": "seo-onpage-audit",
+      "source": "./",
+      "description": "On-page SEO audit with human-in-the-loop browser UI, plus a generic browser-based form tool for structured user input.",
+      "version": "1.0.0"
+    }
+  ]
+}

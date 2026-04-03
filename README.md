@@ -16,14 +16,17 @@ Generic browser-based form builder. Claude can open a styled form with text fiel
 
 ### As a Claude Code plugin (recommended)
 
-```bash
-claude plugins add /path/to/seo-onpage-audit
+Inside Claude Code, run:
+
+```
+/plugin marketplace add wahengchang/seo-onpage-audit
+/plugin install seo-onpage-audit@wahengchang-seo-onpage-audit
 ```
 
-Or from GitHub:
+Or use the interactive plugin manager:
 
-```bash
-claude plugins add https://github.com/wahengchang/seo-onpage-audit
+```
+/plugin
 ```
 
 ### Manual install

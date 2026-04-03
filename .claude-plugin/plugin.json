@@ -1,0 +1,19 @@
+{
+  "name": "seo-onpage-audit",
+  "version": "1.0.0",
+  "description": "On-page SEO audit with 26 automated checks and human-in-the-loop browser escalation. Includes a generic browser-based form skill for structured user input.",
+  "author": {
+    "name": "wahengchang",
+    "url": "https://github.com/wahengchang"
+  },
+  "repository": "https://github.com/wahengchang/seo-onpage-audit",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "audit",
+    "on-page",
+    "browser",
+    "human-in-the-loop",
+    "forms"
+  ]
+}
