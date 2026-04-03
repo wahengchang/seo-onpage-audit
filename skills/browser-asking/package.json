@@ -1,0 +1,8 @@
+{
+  "name": "browser-asking-skill",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "open": "^11.0.0"
+  }
+}
