@@ -1,5 +1,5 @@
 ---
-name: seo-auditing
+name: seo-onpage-audit
 description: Run a structured SEO audit on URLs with 26 automated checks (TDK, canonical, OG, headings, images, i18n, structured data, links). Opens a browser UI for human judgment when ambiguous issues are detected. Use when the user asks to audit SEO, check a page's metadata, or analyze on-page SEO factors.
 argument-hint: "[url1] [url2] ..."
 allowed-tools:
@@ -7,7 +7,7 @@ allowed-tools:
   - Read
 ---
 
-# SEO Auditing
+# SEO On-Page Audit
 
 Automated SEO audit with human-in-the-loop browser escalation for ambiguous findings.
 

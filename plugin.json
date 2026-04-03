@@ -1,11 +1,11 @@
 {
-  "name": "claude-browser-interaction",
+  "name": "seo-onpage-audit",
   "version": "1.0.0",
-  "description": "Browser-based human-in-the-loop tools for Claude Code — SEO auditing with 26 automated checks and a generic browser form for structured user input.",
+  "description": "Browser-based human-in-the-loop tools for Claude Code — on-page SEO audit with 26 automated checks and a generic browser form for structured user input.",
   "author": {
-    "name": "ppchang"
+    "name": "wahengchang"
   },
-  "repository": "https://github.com/ppchang/claude-browser-interaction",
+  "repository": "https://github.com/wahengchang/seo-onpage-audit",
   "license": "MIT",
   "keywords": [
     "seo",

@@ -1,9 +1,0 @@
-{
-  "name": "seo-audit-skill",
-  "version": "1.0.0",
-  "private": true,
-  "dependencies": {
-    "cheerio": "^1.2.0",
-    "open": "^11.0.0"
-  }
-}
