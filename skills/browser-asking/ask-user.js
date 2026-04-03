@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 
 const http = require("http");
-const https = require("https");
 const { URL } = require("url");
 
 const DEFAULT_PORT = 0; // OS picks available port
@@ -11,7 +10,7 @@ function parseArgs() {
   const args = process.argv.slice(2);
   // Support: --config '{"title":"...","fields":[...]}'
   // Or:     --question "Simple question text"
-  // Optional: --page-url "https://..." (split-view with iframe)
+  // Optional: --page-url "https://..." (extension side panel or fallback)
   let config = null;
   let pageUrl = null;
 
@@ -61,8 +60,6 @@ function generateHTML(config) {
   const description = config.description || "";
   const submitLabel = config.submitLabel || "Submit";
   const pageUrl = config.pageUrl || "";
-  const isSplitView = !!pageUrl;
-  // "popup" mode: target page opens in browser, form is a compact standalone window
   const isPopupMode = config._popupMode || false;
 
   const fieldHTML = fields
@@ -149,52 +146,10 @@ function generateHTML(config) {
     background: #0a0a0a;
     color: #e0e0e0;
     min-height: 100vh;
-    ${isSplitView ? `
-    display: flex;
-    flex-direction: row;
-    padding: 0;
-    overflow: hidden;
-    ` : `
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 2rem;
-    `}
-  }
-  /* Split-view: left = iframe, right = sticky form panel */
-  .page-frame {
-    flex: 1;
-    height: 100vh;
-    border: none;
-  }
-  .sidebar {
-    width: 380px;
-    min-width: 380px;
-    height: 100vh;
-    overflow-y: auto;
-    background: #1a1a1a;
-    border-left: 1px solid #333;
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-  }
-  .sidebar .container {
-    max-width: 100%;
-    box-shadow: none;
-    border: none;
-    padding: 0;
-    background: transparent;
-  }
-  /* Resize handle */
-  .resize-handle {
-    width: 5px;
-    cursor: col-resize;
-    background: #333;
-    transition: background 0.2s;
-    flex-shrink: 0;
-  }
-  .resize-handle:hover, .resize-handle.active {
-    background: #d4a574;
   }
   .container {
     background: #1a1a1a;
@@ -300,29 +255,9 @@ function generateHTML(config) {
 </style>
 </head>
 <body>
-${isSplitView && !isPopupMode ? `
-<iframe class="page-frame" id="page-frame" src="/proxy/"></iframe>
-<div class="resize-handle" id="resize-handle"></div>
-<div class="sidebar">
-  <div class="container" id="form-view">
-    <div class="badge">CLAUDE</div>
-    <div class="page-url-bar"><span class="dot">●</span><span>${escapeHTML(pageUrl)}</span></div>
-    <h1>${escapeHTML(title)}</h1>
-    ${description ? `<p class="description">${escapeHTML(description)}</p>` : ""}
-    <form id="form" method="POST" action="/submit">
-      ${fieldHTML}
-      <button type="submit">${escapeHTML(submitLabel)}</button>
-    </form>
-  </div>
-  <div class="container done" id="done-view" style="display:none">
-    <h2>Done!</h2>
-    <p>Your response has been sent to Claude.<br>You can close this tab.</p>
-  </div>
-</div>
-` : `
 <div class="container" id="form-view">
   <div class="badge">CLAUDE</div>
-  ${pageUrl ? `<div class="page-url-bar"><span class="dot">●</span><span>Reviewing: ${escapeHTML(pageUrl)}</span></div>` : ""}
+  ${pageUrl ? `<div class="page-url-bar"><span class="dot">\u25cf</span><span>Reviewing: ${escapeHTML(pageUrl)}</span></div>` : ""}
   <h1>${escapeHTML(title)}</h1>
   ${description ? `<p class="description">${escapeHTML(description)}</p>` : ""}
   ${isPopupMode ? `<p class="description" style="color:#d4a574;font-size:0.85rem;">The page has been opened in another browser tab. Please review it and answer below.</p>` : ""}
@@ -335,7 +270,6 @@ ${isSplitView && !isPopupMode ? `
   <h2>Done!</h2>
   <p>Your response has been sent to Claude.<br>You can close this tab.</p>
 </div>
-`}
 <script>
   document.getElementById('form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -357,32 +291,6 @@ ${isSplitView && !isPopupMode ? `
     document.getElementById('form-view').style.display = 'none';
     document.getElementById('done-view').style.display = 'block';
   });
-  // Resize handle for split view
-  const handle = document.getElementById('resize-handle');
-  if (handle) {
-    let dragging = false;
-    handle.addEventListener('mousedown', (e) => {
-      dragging = true;
-      handle.classList.add('active');
-      document.body.style.cursor = 'col-resize';
-      document.body.style.userSelect = 'none';
-      e.preventDefault();
-    });
-    document.addEventListener('mousemove', (e) => {
-      if (!dragging) return;
-      const sidebar = handle.nextElementSibling;
-      const newWidth = Math.max(280, Math.min(600, window.innerWidth - e.clientX));
-      sidebar.style.width = newWidth + 'px';
-      sidebar.style.minWidth = newWidth + 'px';
-    });
-    document.addEventListener('mouseup', () => {
-      if (!dragging) return;
-      dragging = false;
-      handle.classList.remove('active');
-      document.body.style.cursor = '';
-      document.body.style.userSelect = '';
-    });
-  }
 </script>
 </body>
 </html>`;
@@ -396,47 +304,10 @@ function escapeHTML(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Fetch a URL and return { statusCode, headers, body }
-function proxyFetch(targetUrl) {
-  return new Promise((resolve, reject) => {
-    const parsedUrl = new URL(targetUrl);
-    const client = parsedUrl.protocol === "https:" ? https : http;
-    const req = client.get(targetUrl, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9,zh-TW;q=0.8",
-      },
-    }, (response) => {
-      // Follow redirects
-      if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
-        const redirectUrl = new URL(response.headers.location, targetUrl).href;
-        proxyFetch(redirectUrl).then(resolve).catch(reject);
-        return;
-      }
-      const chunks = [];
-      response.on("data", (chunk) => chunks.push(chunk));
-      response.on("end", () => {
-        resolve({
-          statusCode: response.statusCode,
-          headers: response.headers,
-          body: Buffer.concat(chunks),
-        });
-      });
-    });
-    req.on("error", reject);
-  });
-}
-
-// Rewrite relative URLs in HTML to absolute URLs via our proxy
-function rewriteHtml(html, baseUrl) {
-  const base = new URL(baseUrl);
-  // Inject <base> tag so relative URLs resolve correctly
-  return html.replace(/<head([^>]*)>/i, `<head$1><base href="${base.origin}/">`);
-}
-
 async function main() {
   const config = await parseArgs();
+
+  let extensionDetected = false;
 
   return new Promise((resolve) => {
     const server = http.createServer(async (req, res) => {
@@ -448,53 +319,9 @@ async function main() {
         return;
       }
 
-      // Proxy handler — serves the target page without iframe-blocking headers
-      if (req.method === "GET" && url.pathname.startsWith("/proxy/") && config.pageUrl) {
-        try {
-          // Build target URL: /proxy/ -> pageUrl, /proxy/foo -> pageUrl + /foo
-          const subPath = url.pathname.slice("/proxy/".length);
-          const targetBase = new URL(config.pageUrl);
-          const targetUrl = subPath ? new URL(subPath + url.search, targetBase.origin).href : config.pageUrl;
-
-          const result = await proxyFetch(targetUrl);
-
-          // Copy headers but strip iframe-blocking ones
-          const fwdHeaders = {};
-          const skipHeaders = new Set([
-            "x-frame-options",
-            "content-security-policy",
-            "content-security-policy-report-only",
-            "content-encoding",    // we re-encode
-            "transfer-encoding",
-            "content-length",      // body may change
-          ]);
-          for (const [k, v] of Object.entries(result.headers)) {
-            if (!skipHeaders.has(k.toLowerCase())) {
-              fwdHeaders[k] = v;
-            }
-          }
-
-          const contentType = (result.headers["content-type"] || "").toLowerCase();
-          let body = result.body;
-
-          if (contentType.includes("text/html")) {
-            let html = body.toString("utf-8");
-            html = rewriteHtml(html, targetUrl);
-            body = Buffer.from(html, "utf-8");
-          }
-
-          fwdHeaders["content-length"] = body.length;
-          res.writeHead(result.statusCode, fwdHeaders);
-          res.end(body);
-        } catch (err) {
-          res.writeHead(502, { "Content-Type": "text/html" });
-          res.end(`<html><body style="background:#111;color:#e00;padding:2rem;font-family:sans-serif"><h2>Proxy Error</h2><p>${escapeHTML(err.message)}</p></body></html>`);
-        }
-        return;
-      }
-
-      // Extension config endpoint — returns the form config as JSON
+      // Extension config endpoint — also signals extension is alive
       if (req.method === "GET" && url.pathname === "/extension-config") {
+        extensionDetected = true;
         res.writeHead(200, {
           "Content-Type": "application/json",
           "Access-Control-Allow-Origin": "*",
@@ -511,47 +338,6 @@ async function main() {
           "Access-Control-Allow-Headers": "Content-Type",
         });
         res.end();
-        return;
-      }
-
-      // Extension trigger — browser opens this URL, extension detects and redirects
-      if (req.method === "GET" && url.pathname === "/open") {
-        const target = url.searchParams.get("target");
-        const port = server.address().port;
-        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-        res.end(`<!DOCTYPE html><html><head><title>Claude Auditor</title>
-          <style>
-            body { background:#0a0a0a;color:#e0e0e0;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0; }
-            .c { text-align:center; }
-            h2 { color:#d4a574; }
-            p { color:#888;font-size:13px;margin:8px 0; }
-          </style>
-          </head>
-          <body><div class="c">
-            <h2>Claude Page Auditor</h2>
-            <p>Redirecting to ${escapeHTML(target || "")}...</p>
-            <p>The audit panel will appear on the right side of the page.</p>
-            <p id="status">Waiting for extension...</p>
-          </div>
-          <script>
-            // Tell the extension to set up, then redirect
-            const port = ${port};
-            const target = ${JSON.stringify(target)};
-
-            // Method 1: chrome.runtime.sendMessage (if externally_connectable works)
-            // Method 2: Let the background script detect this URL via webNavigation
-            // Method 3: Fallback — just redirect, content script polls server
-
-            // Store port info that content script can find
-            try { sessionStorage.setItem('claude-audit-port', port); } catch {}
-
-            // Redirect after a short delay to let extension detect
-            setTimeout(() => {
-              document.getElementById('status').textContent = 'Redirecting...';
-              location.href = target + '#claude-audit-port=' + port;
-            }, 1000);
-          </script>
-          </body></html>`);
         return;
       }
 
@@ -591,12 +377,23 @@ async function main() {
       const open = (await import("open")).default;
 
       if (config.pageUrl) {
-        // Extension mode: open target page with hash trigger
-        // Content script reads #__claude=PORT, fetches config, injects panel
+        // Try extension first: open target page with hash trigger
         const sep = config.pageUrl.includes("#") ? "&" : "#";
         const targetWithHash = `${config.pageUrl}${sep}__claude=${port}`;
-        process.stderr.write(`Opening ${config.pageUrl} with audit panel (extension mode)\n`);
+        process.stderr.write(`Opening ${config.pageUrl} — detecting extension...\n`);
         await open(targetWithHash);
+
+        // Wait up to 5s for extension to call /extension-config
+        await new Promise(r => setTimeout(r, 5000));
+
+        if (!extensionDetected) {
+          // No extension — fall back to full-page form
+          process.stderr.write(`Extension not detected — opening full-page form\n`);
+          config._popupMode = true;
+          await open(url);
+        } else {
+          process.stderr.write(`Extension detected — using side panel\n`);
+        }
       } else {
         // No page URL — open standalone form
         await open(url);

@@ -817,6 +817,8 @@ async function auditOne(targetUrl) {
     })),
   };
 
+  let extensionDetected = false;
+
   const humanAnswers = await new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const reqUrl = new URL(req.url, "http://localhost");
@@ -827,8 +829,9 @@ async function auditOne(targetUrl) {
         return;
       }
 
-      // Extension config endpoint
+      // Extension config endpoint — also signals extension is alive
       if (req.method === "GET" && reqUrl.pathname === "/extension-config") {
+        extensionDetected = true;
         res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
         res.end(JSON.stringify(extensionConfig));
         return;
@@ -870,10 +873,22 @@ async function auditOne(targetUrl) {
       const localUrl = `http://127.0.0.1:${port}`;
       process.stderr.write(`Audit UI: ${localUrl}\n`);
       const open = (await import("open")).default;
-      // Open the target page with extension trigger
+
+      // Open target page with extension hash trigger
       const sep = url.includes("#") ? "&" : "#";
-      process.stderr.write(`Opening ${url} with audit panel\n`);
+      process.stderr.write(`Opening ${url} — detecting extension...\n`);
       await open(`${url}${sep}__claude=${port}`);
+
+      // Wait up to 5s for extension to call /extension-config
+      await new Promise((r) => setTimeout(r, 5000));
+
+      if (!extensionDetected) {
+        // No extension — fall back to full-page form
+        process.stderr.write(`Extension not detected — opening full-page form\n`);
+        await open(localUrl);
+      } else {
+        process.stderr.write(`Extension detected — using side panel\n`);
+      }
     });
 
     const timer = setTimeout(() => {
