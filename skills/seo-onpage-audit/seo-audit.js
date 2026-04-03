@@ -526,9 +526,11 @@ function fetchPage(url) {
     const req = mod.get(url, {
       rejectUnauthorized: false,
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; SEO-Audit-Bot/1.0)",
-        "Accept": "text/html",
+        "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.9,zh-TW;q=0.8",
+        "Accept-Encoding": "identity",
+        "Connection": "keep-alive",
       },
       timeout: 15000,
     }, (res) => {
@@ -794,6 +796,27 @@ async function auditOne(targetUrl) {
 
   process.stderr.write(`Opening browser for ${humanQuestions.length} question(s)...\n`);
 
+  // Build extension-compatible config from human questions
+  const extensionConfig = {
+    title: `SEO Audit: ${new URL(url).hostname}`,
+    description: `${humanQuestions.length} issue(s) need your judgment.`,
+    submitLabel: "Submit Answers",
+    fields: humanQuestions.map((q) => ({
+      name: `q_${q.id}`,
+      label: q.question || q.message,
+      type: "radio",
+      context: q.message,
+      detail: q.detail || null,
+      value: q.value || null,
+      category: q.category,
+      options: (q.field && q.field.options ? q.field.options : null) || [
+        { value: "ok", label: "It's fine / intentional" },
+        { value: "fix", label: "Needs fixing" },
+        { value: "skip", label: "Not sure / skip" },
+      ],
+    })),
+  };
+
   const humanAnswers = await new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const reqUrl = new URL(req.url, "http://localhost");
@@ -804,11 +827,29 @@ async function auditOne(targetUrl) {
         return;
       }
 
+      // Extension config endpoint
+      if (req.method === "GET" && reqUrl.pathname === "/extension-config") {
+        res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
+        res.end(JSON.stringify(extensionConfig));
+        return;
+      }
+
+      // CORS preflight
+      if (req.method === "OPTIONS") {
+        res.writeHead(204, {
+          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type",
+        });
+        res.end();
+        return;
+      }
+
       if (req.method === "POST" && reqUrl.pathname === "/submit") {
         let body = "";
         req.on("data", (chunk) => (body += chunk));
         req.on("end", () => {
-          res.writeHead(200, { "Content-Type": "application/json" });
+          res.writeHead(200, { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" });
           res.end(JSON.stringify({ ok: true }));
           const answers = JSON.parse(body);
           clearTimeout(timer);
@@ -829,7 +870,10 @@ async function auditOne(targetUrl) {
       const localUrl = `http://127.0.0.1:${port}`;
       process.stderr.write(`Audit UI: ${localUrl}\n`);
       const open = (await import("open")).default;
-      await open(localUrl);
+      // Open the target page with extension trigger
+      const sep = url.includes("#") ? "&" : "#";
+      process.stderr.write(`Opening ${url} with audit panel\n`);
+      await open(`${url}${sep}__claude=${port}`);
     });
 
     const timer = setTimeout(() => {

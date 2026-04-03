@@ -1,0 +1,288 @@
+#claude-audit-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 380px;
+  height: 100vh;
+  z-index: 2147483647;
+  background: #1a1a1a;
+  color: #e0e0e0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  border-left: 2px solid #d4a574;
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.3s ease;
+}
+
+#claude-audit-panel.collapsed {
+  transform: translateX(100%);
+}
+
+#claude-audit-panel * {
+  box-sizing: border-box;
+}
+
+/* Toggle tab */
+#claude-audit-toggle {
+  position: fixed;
+  top: 50%;
+  right: 380px;
+  transform: translateY(-50%);
+  z-index: 2147483647;
+  width: 28px;
+  height: 80px;
+  background: #d4a574;
+  color: #000;
+  border: none;
+  border-radius: 6px 0 0 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.05em;
+  transition: right 0.3s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#claude-audit-toggle.collapsed {
+  right: 0;
+}
+
+#claude-audit-toggle:hover {
+  background: #e0b584;
+}
+
+/* Header */
+#claude-audit-panel .cap-header {
+  padding: 12px 16px;
+  background: #111;
+  border-bottom: 1px solid #333;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#claude-audit-panel .cap-badge {
+  display: inline-block;
+  background: #d4a574;
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+#claude-audit-panel .cap-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  flex: 1;
+}
+
+#claude-audit-panel .cap-status {
+  font-size: 11px;
+  color: #888;
+}
+
+/* Body */
+#claude-audit-panel .cap-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+#claude-audit-panel .cap-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+#claude-audit-panel .cap-body::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 3px;
+}
+
+#claude-audit-panel .cap-description {
+  color: #888;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+#claude-audit-panel .cap-field {
+  margin-bottom: 16px;
+}
+
+#claude-audit-panel .cap-field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #ccc;
+}
+
+#claude-audit-panel .cap-field input[type="text"],
+#claude-audit-panel .cap-field input[type="email"],
+#claude-audit-panel .cap-field input[type="number"],
+#claude-audit-panel .cap-field textarea,
+#claude-audit-panel .cap-field select {
+  width: 100%;
+  padding: 8px 10px;
+  background: #111;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 13px;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+#claude-audit-panel .cap-field input:focus,
+#claude-audit-panel .cap-field textarea:focus,
+#claude-audit-panel .cap-field select:focus {
+  outline: none;
+  border-color: #d4a574;
+}
+
+#claude-audit-panel .cap-check-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#claude-audit-panel .cap-check-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: normal;
+  cursor: pointer;
+  color: #ccc;
+}
+
+#claude-audit-panel .cap-check-label input {
+  accent-color: #d4a574;
+}
+
+/* Issue context box — shows what was found */
+#claude-audit-panel .cap-issue-box {
+  background: #111;
+  border: 1px solid #d4a57444;
+  border-left: 3px solid #d4a574;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+#claude-audit-panel .cap-issue-cat {
+  display: inline-block;
+  background: #d4a57422;
+  color: #d4a574;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+#claude-audit-panel .cap-issue-msg {
+  color: #e0e0e0;
+  font-size: 13px;
+  font-weight: 500;
+  margin: 6px 0;
+  line-height: 1.4;
+}
+
+#claude-audit-panel .cap-issue-detail {
+  background: #0a0a0a;
+  color: #aaa;
+  font-size: 11px;
+  font-family: "SF Mono", Monaco, Consolas, monospace;
+  padding: 8px 10px;
+  border-radius: 4px;
+  margin-top: 6px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+#claude-audit-panel .cap-submit {
+  width: 100%;
+  padding: 10px;
+  background: #d4a574;
+  color: #000;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: background 0.2s;
+  font-family: inherit;
+}
+
+#claude-audit-panel .cap-submit:hover {
+  background: #e0b584;
+}
+
+/* Waiting state */
+#claude-audit-panel .cap-waiting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 16px;
+  color: #888;
+  font-size: 14px;
+}
+
+#claude-audit-panel .cap-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #333;
+  border-top-color: #d4a574;
+  border-radius: 50%;
+  animation: cap-spin 0.8s linear infinite;
+}
+
+@keyframes cap-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Done state */
+#claude-audit-panel .cap-done {
+  text-align: center;
+  padding: 48px 16px;
+}
+
+#claude-audit-panel .cap-done h2 {
+  color: #d4a574;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+#claude-audit-panel .cap-done p {
+  color: #888;
+  font-size: 13px;
+}
+
+/* Push page content left */
+body.claude-audit-active {
+  margin-right: 380px !important;
+  transition: margin-right 0.3s ease;
+}
+
+body.claude-audit-collapsed {
+  margin-right: 0 !important;
+}

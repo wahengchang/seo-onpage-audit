@@ -1,0 +1,240 @@
+{
+  "_comment": "SEO audit check template. Edit checks, thresholds, questions, and options here.",
+
+  "checks": [
+    {
+      "id": "title-exists",
+      "category": "TDK",
+      "type": "auto",
+      "description": "Check if <title> tag exists",
+      "fail": "Missing <title> tag"
+    },
+    {
+      "id": "title-length",
+      "category": "TDK",
+      "type": "auto",
+      "description": "Check title character length",
+      "thresholds": { "min": 20, "max": 60 },
+      "warn_short": "Title too short ({len} chars). Recommend {min}-{max}.",
+      "warn_long": "Title too long ({len} chars). Recommend {min}-{max}.",
+      "pass": "Title length OK ({len} chars)"
+    },
+    {
+      "id": "description-exists",
+      "category": "TDK",
+      "type": "auto",
+      "description": "Check if meta description exists",
+      "fail": "Missing meta description"
+    },
+    {
+      "id": "description-length",
+      "category": "TDK",
+      "type": "auto",
+      "description": "Check meta description character length",
+      "thresholds": { "min": 70, "max": 160 },
+      "warn_short": "Description too short ({len} chars). Recommend {min}-{max}.",
+      "warn_long": "Description too long ({len} chars). Recommend {min}-{max}.",
+      "pass": "Description length OK ({len} chars)"
+    },
+    {
+      "id": "keywords",
+      "category": "TDK",
+      "type": "auto",
+      "description": "Check if meta keywords exist",
+      "info": "No meta keywords (low SEO impact, but good practice for some markets)"
+    },
+    {
+      "id": "canonical",
+      "category": "Canonical",
+      "type": "auto",
+      "description": "Check canonical URL exists and matches page URL",
+      "warn": "Missing canonical URL",
+      "human_trigger": "canonical_mismatch",
+      "question": "Is this canonical URL intentional? (e.g., this page is a variant/duplicate)",
+      "options": ["Yes, intentional", "No, should match page URL", "Not sure, need to investigate"]
+    },
+    {
+      "id": "og-title",
+      "category": "OG",
+      "type": "auto",
+      "description": "Check og:title meta tag",
+      "warn": "Missing og:title"
+    },
+    {
+      "id": "og-description",
+      "category": "OG",
+      "type": "auto",
+      "description": "Check og:description meta tag",
+      "warn": "Missing og:description"
+    },
+    {
+      "id": "og-image",
+      "category": "OG",
+      "type": "auto",
+      "description": "Check og:image meta tag",
+      "warn": "Missing og:image"
+    },
+    {
+      "id": "og-url",
+      "category": "OG",
+      "type": "auto",
+      "description": "Check og:url meta tag",
+      "info": "No og:url set"
+    },
+    {
+      "id": "h1-exists",
+      "category": "Headings",
+      "type": "auto",
+      "description": "Check H1 tag exists (and only one)",
+      "fail": "No <h1> tag found",
+      "human_trigger": "multiple_h1",
+      "question": "Multiple H1s detected. Is this intentional for this page layout?",
+      "options": ["Yes, intentional (e.g. SPA/section-based)", "No, should have single H1", "Not sure"]
+    },
+    {
+      "id": "heading-hierarchy",
+      "category": "Headings",
+      "type": "auto",
+      "description": "Check heading level sequence (no skips like H2→H4)"
+    },
+    {
+      "id": "img-alt",
+      "category": "Images",
+      "type": "auto",
+      "description": "Check all images have alt attributes"
+    },
+    {
+      "id": "robots-meta",
+      "category": "Indexing",
+      "type": "auto",
+      "description": "Check robots meta tag for noindex",
+      "human_trigger": "noindex",
+      "question": "This page is set to noindex. Is this intentional?",
+      "options": ["Yes, should not be indexed", "No, this should be indexed", "Not sure"]
+    },
+    {
+      "id": "html-lang",
+      "category": "i18n",
+      "type": "auto",
+      "description": "Check html lang attribute exists",
+      "warn": "Missing lang attribute on <html>"
+    },
+    {
+      "id": "hreflang",
+      "category": "i18n",
+      "type": "auto",
+      "description": "Check hreflang alternate tags",
+      "info": "No hreflang tags (OK if single-language site)"
+    },
+    {
+      "id": "structured-data",
+      "category": "Structured Data",
+      "type": "auto",
+      "description": "Check for JSON-LD structured data",
+      "info": "No JSON-LD structured data found"
+    },
+    {
+      "id": "viewport",
+      "category": "Mobile",
+      "type": "auto",
+      "description": "Check viewport meta tag exists",
+      "fail": "Missing viewport meta tag"
+    },
+    {
+      "id": "https",
+      "category": "Security",
+      "type": "auto",
+      "description": "Check page is served over HTTPS",
+      "warn": "Page not served over HTTPS"
+    },
+    {
+      "id": "links",
+      "category": "Links",
+      "type": "auto",
+      "description": "Count internal, external, nofollow, and empty links"
+    },
+    {
+      "id": "title-quality",
+      "category": "TDK",
+      "type": "human",
+      "description": "Detect placeholder or garbage text in title",
+      "pattern": "\\{\\{|undefined|null|TODO|placeholder|test|Simple Empty|lorem",
+      "question": "This title looks like it may contain template artifacts or placeholder text. Is it correct?",
+      "options": ["Yes, it's correct", "No, needs fixing", "Not sure"]
+    },
+    {
+      "id": "lang-content-mismatch",
+      "category": "i18n",
+      "type": "human",
+      "description": "Detect when lang attribute doesn't match content language",
+      "threshold": 0.3,
+      "question": "The page lang is set to English but content is primarily in CJK. Is this a misconfiguration?",
+      "options": ["Yes, lang should match content language", "No, this is intentional", "Not sure"]
+    },
+    {
+      "id": "og-image-relevance",
+      "category": "OG",
+      "type": "human",
+      "description": "Detect generic brand image on specific content pages",
+      "page_pattern": "/(price|coin|token|trade|article|blog|news)/",
+      "image_pattern": "(logo|brand|og-|default|share|cover)",
+      "question": "This page uses a generic brand image for og:image. Should it use a content-specific image?",
+      "options": ["Yes, should use specific image", "No, generic is fine", "Not applicable"]
+    },
+    {
+      "id": "og-url-mismatch",
+      "category": "OG",
+      "type": "human",
+      "description": "Detect og:url that differs from page URL",
+      "question": "og:url doesn't match the current page URL. Is this intentional?",
+      "options": ["Yes, intentional", "No, should match page URL", "Not sure"]
+    },
+    {
+      "id": "description-duplicate-title",
+      "category": "TDK",
+      "type": "human",
+      "description": "Detect when meta description duplicates the title",
+      "question": "The meta description is very similar to the title. Should it be more descriptive?",
+      "options": ["Yes, description should be unique", "No, this is fine", "Not sure"]
+    },
+    {
+      "id": "hreflang-domains",
+      "category": "i18n",
+      "type": "human",
+      "description": "Detect hreflang tags pointing to different domains",
+      "question": "Hreflang alternates use multiple domains. Is this intentional (e.g. regional domains)?",
+      "options": ["Yes, intentional (regional domains)", "No, should be same domain", "Not sure"]
+    },
+    {
+      "id": "empty-links",
+      "category": "Links",
+      "type": "human",
+      "description": "Detect high ratio of empty/placeholder links",
+      "threshold_count": 5,
+      "threshold_ratio": 0.1,
+      "question": "High ratio of empty links detected. Are these intentional (e.g. JS-driven navigation)?",
+      "options": ["Intentional (JS handles navigation)", "Should have real hrefs", "Mix of both", "Not sure"]
+    }
+  ],
+
+  "categories": {
+    "TDK":             { "label": "Title / Description / Keywords", "priority": 1 },
+    "Canonical":       { "label": "Canonical URL",                  "priority": 2 },
+    "OG":              { "label": "Open Graph",                     "priority": 3 },
+    "Headings":        { "label": "Heading Structure",              "priority": 4 },
+    "Images":          { "label": "Image Optimization",             "priority": 5 },
+    "Indexing":        { "label": "Indexing / Robots",              "priority": 6 },
+    "i18n":            { "label": "Internationalization",           "priority": 7 },
+    "Structured Data": { "label": "Structured Data (JSON-LD)",     "priority": 8 },
+    "Mobile":          { "label": "Mobile Friendliness",            "priority": 9 },
+    "Security":        { "label": "Security",                       "priority": 10 },
+    "Links":           { "label": "Link Analysis",                  "priority": 11 }
+  },
+
+  "settings": {
+    "timeout_ms": 600000,
+    "fetch_timeout_ms": 15000,
+    "auto_close_tab": true,
+    "auto_close_delay_ms": 3000
+  }
+}
